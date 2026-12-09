@@ -16,13 +16,16 @@ while IFS= read -r unit; do
     { find "$unit" -type f -name '*.md' -exec cat {} + 2>/dev/null || true; } | norm | sort -u > "$tmp/now"
     (cd "$snap$unit" && find . -type f -name '*.md') | sed 's#^\./##' | while IFS= read -r rel; do
       [ -f "$unit/$rel" ] || { echo "$(basename "$unit")/$rel: FILE REMOVED"; continue; }
-      { diff <(norm "$snap$unit/$rel") <(norm "$unit/$rel") || true; } | sed -n 's/^< //p' |
-        awk 'length($0) >= 20' | sort -u | comm -23 - "$tmp/now" | sed "s#^#$(basename "$unit")/$rel: #"
+      # An old line found nowhere in the unit now was removed; no diff needed
+      # (BusyBox diff only writes unified output).
+      norm "$snap$unit/$rel" | awk 'length($0) >= 20' | sort -u | comm -23 - "$tmp/now" |
+        sed "s#^#$(basename "$unit")/$rel: #"
     done
   else
     [ -f "$unit" ] || { echo "$(basename "$unit"): FILE REMOVED"; continue; }
-    { diff <(norm "$snap$unit") <(norm "$unit") || true; } | sed -n 's/^< //p' | awk 'length($0) >= 20' |
-      sort -u | comm -23 - <(norm "$unit" | sort -u) | sed "s#^#$(basename "$unit"): #"
+    norm "$unit" | sort -u > "$tmp/now"
+    norm "$snap$unit" | awk 'length($0) >= 20' | sort -u | comm -23 - "$tmp/now" |
+      sed "s#^#$(basename "$unit"): #"
   fi
 done < "$snap/units.txt" > "$tmp/gone"
 

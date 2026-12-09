@@ -13,7 +13,8 @@ usage="usage: list-loaded-skills.sh <manifest.tsv> [project-dir] [filter]"
 out=${1:?$usage}
 filter=${3:-}
 project=$(cd "${2:-$PWD}" && pwd -P)
-claude_home=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+# Physical paths, so they compare equal to the symlink-resolved paths below.
+claude_home=$(cd -P "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" && pwd)
 # Resolve symlinks (e.g. ~/.claude/skills -> ~/.agents/skills) so paths point at the real files.
 user_skills=$( [ -d "$claude_home/skills" ] && cd -P "$claude_home/skills" && pwd || echo "$claude_home/skills")
 plugins_dir=$claude_home/plugins
@@ -41,7 +42,8 @@ add_skills_root() { # source root [prefix]
   for d in "$2"/*/; do
     d=${d%/}
     [ -f "$d/SKILL.md" ] || continue
-    add_skill_dir "$1" "${3:-}$(basename "$d")" "$d"
+    # The name comes from the entry; a symlinked skill dir is reported at its real path.
+    add_skill_dir "$1" "${3:-}$(basename "$d")" "$(cd -P "$d" && pwd)"
   done
 }
 

@@ -9,7 +9,8 @@
 #   edit-path is "-" when there is no local file whose edits survive an update.
 set -euo pipefail
 out=${1:?usage: ... | resolve-edit-target.sh <out.tsv>}
-claude_home=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+# Physical path, so the case patterns match the output of real() (e.g. /var vs /private/var on macOS).
+claude_home=$(cd -P "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" && pwd)
 plugins=$claude_home/plugins
 : > "$out"
 
