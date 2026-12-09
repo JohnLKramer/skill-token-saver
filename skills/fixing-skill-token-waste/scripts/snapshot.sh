@@ -13,6 +13,10 @@ while IFS= read -r p; do
   [ -e "$p" ] || { echo "not found: $p" >&2; exit 1; }
   if [ "$(basename "$p")" = SKILL.md ]; then unit=$(cd "$(dirname "$p")" && pwd -P); else unit=$(cd "$(dirname "$p")" && pwd -P)/$(basename "$p"); fi
   grep -qxF "$unit" "$snap/units.txt" 2>/dev/null && continue
+  # Skip a file whose skill directory is already a unit (it is copied with it).
+  covered=0
+  while IFS= read -r u; do case "$unit" in "$u"/*) covered=1;; esac; done < <(cat "$snap/units.txt" 2>/dev/null)
+  [ "$covered" = 1 ] && continue
   echo "$unit" >> "$snap/units.txt"
   mkdir -p "$snap$(dirname "$unit")"
   cp -R "$unit" "$snap$(dirname "$unit")/"
