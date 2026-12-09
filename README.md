@@ -31,10 +31,25 @@ changes and never commits, so you review the diff first.
 
 ## Requirements
 
-You need `bash`, `jq`, and the standard `awk`, `find`, `comm` and `diff` tools.
+You need `bash` 3.2 or newer, `jq`, and the standard `awk`, `sed`, `find`, `sort` and `comm` tools.
+`git` is optional; it lets the fixing skill tell git working copies from plain folders.
 
-- The scripts run on the bash 3.2 that ships with macOS (BSD userland).
-- They do not use `mapfile` or associative arrays.
+The scripts work on GNU, BSD (macOS) and BusyBox userlands.
+`tests/run.sh` builds a fake Claude config and checks every script against it.
+It passes on these systems:
+
+| System | bash | userland |
+|---|---|---|
+| macOS | 3.2 (`/bin/bash`) | BSD |
+| Ubuntu 22.04 | 5.1 | GNU, mawk |
+| Alpine (`bash:4.4` image) | 4.4 | BusyBox |
+
+To run the test on your machine:
+
+```bash
+bash tests/run.sh
+docker run --rm -v "$PWD":/w:ro -w /w bash:4.4 sh -c 'apk add -q jq git && bash tests/run.sh'
+```
 
 ## How it works
 
